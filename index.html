@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickCart – Daily Essentials in Minutes</title>
+  <style>
+    :root {
+      --primary: #0c831f;       /* Blinkit Green */
+      --primary-dark: #096818;
+      --accent: #f8cb46;        /* Blinkit Yellow */
+      --blue: #2874f0;          /* Flipkart Blue accent */
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --text: #1c1c1c;
+      --muted: #666666;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    /* Sticky Top Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .brand-logo {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .brand-logo span.yellow { color: #f5b400; }
+    .brand-logo span.green { color: var(--primary); }
+    .delivery-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 3px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      align-items: center;
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-size: 0.95rem;
+      outline: none;
+      margin-left: 8px;
+    }
+
+    .cart-header-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+    .cart-header-btn:hover { background: var(--primary-dark); }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(120deg, #0c831f 0%, #19a336 60%, #f8cb46 140%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero h2 { font-size: 1.6rem; margin-bottom: 6px; }
+    .hero p { font-size: 0.95rem; opacity: 0.95; }
+    .hero-badge {
+      background: var(--accent);
+      color: #1c1c1c;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Category Filter Bar */
+    .categories {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .cat-chip.active {
+      background: #e8f5e9;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Section Header */
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .item-count {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Product Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: box-shadow 0.15s, transform 0.15s;
+    }
+    .card:hover {
+      box-shadow: 0 6px 16px rgba(0,0,0,0.07);
+      transform: translateY(-2px);
+    }
+    .discount-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 4px;
+      z-index: 2;
+    }
+    .img-wrap {
+      width: 100%;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fafafa;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      font-size: 3.5rem;
+    }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .eta-pill {
+      display: inline-block;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      width: fit-content;
+    }
+    .card h3 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 4px;
+      min-height: 2.4em;
+    }
+    .unit {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .price-box {
+      display: flex;
+      flex-direction: column;
+    }
+    .price {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .mrp {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    /* Blinkit-style ADD / Stepper Button */
+    .add-btn {
+      background: #f7fff9;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: 8px;
+      padding: 6px 16px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .add-btn:hover { background: #e8f5e9; }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .stepper button {
+      background: transparent;
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stepper span {
+      padding: 0 4px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* Floating Bottom Cart Bar (Mobile / Quick Access) */
+    .floating-cart {
+      display: none;
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 500px;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(12,131,31,0.35);
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      z-index: 150;
+      font-weight: 700;
+    }
+    .floating-cart.show { display: flex; }
+
+    /* Cart Slide-Over Drawer */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+      justify-content: flex-end;
+    }
+    .overlay.open { display: flex; }
+    .drawer {
+      background: #f4f6fb;
+      width: 100%;
+      max-width: 400px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-header {
+      background: var(--surface);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+    .cart-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .bill-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+    .bill-row.total {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+    .savings-note {
+      background: #e8f5e9;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .drawer-footer {
+      background: var(--surface);
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .input-field:focus { border-color: var(--primary); }
+    .whatsapp-btn {
+      width: 100%;
+      background: #25D366;
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .whatsapp-btn:hover { background: #1ebe5d; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .cart-header-btn { display: none; }
+      .hero h2 { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand" onclick="resetStore()">
+        <div class="brand-logo"><span class="yellow">quick</span><span class="green">cart</span></div>
+        <div class="delivery-tag">Delivery in 10–15 mins</div>
+      </div>
+
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="search-input" placeholder='Search "milk", "soap", "rice"...' oninput="renderProducts()" />
+      </div>
+
+      <button class="cart-header-btn" onclick="toggleCart()">
+        🛒 <span id="header-cart-text">My Cart</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Hero Banner -->
+    <div class="hero">
+      <div>
+        <h2>Daily Essentials, Delivered Fast</h2>
+        <p>Fresh groceries, household cleaners, snacks & personal care at everyday low prices.</p>
+      </div>
+      <div class="hero-badge">FREE delivery above ₹299</div>
+    </div>
+
+    <!-- Category Chips -->
+    <div class="categories" id="category-bar"></div>
+
+    <!-- Product Grid -->
+    <div class="section-title">
+      <span id="section-heading">All Products</span>
+      <span class="item-count" id="item-count"></span>
+    </div>
+    <div class="grid" id="product-grid"></div>
+  </div>
+
+  <!-- Floating Mobile Cart Bar -->
+  <div class="floating-cart" id="floating-cart" onclick="toggleCart()">
+    <span id="float-summary">0 items | ₹0</span>
+    <span>View Cart &rarr;</span>
+  </div>
+
+  <!-- Slide-Over Cart Drawer -->
+  <div class="overlay" id="cart-overlay" onclick="if(event.target===this) toggleCart()">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3>My Cart</h3>
+        <button class="close-btn" onclick="toggleCart()">&times;</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+      <div class="drawer-footer">
+        <input type="text" id="cust-name" class="input-field" placeholder="Your Full Name" />
+        <input type="text" id="cust-phone" class="input-field" placeholder="Phone Number" />
+        <input type="text" id="cust-address" class="input-field" placeholder="Full Delivery Address / Landmark" />
+        <button class="whatsapp-btn" onclick="placeWhatsAppOrder()">Place Order via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // 1. PUT YOUR WHATSAPP NUMBER HERE (with country code 91)
+    // =====================================================
+    const WHATSAPP_NUMBER = "919876543210";
+
+    // =====================================================
+    // 2. EDIT YOUR PRODUCTS HERE
+    // Tip: Replace "icon" with "img: 'images/filename.jpg'"
+    //      if you upload real photos to an images/ folder.
+    // =====================================================
+    const products = [
+      { id: 1, name: "Fresh Toned Milk", category: "Dairy", unit: "500 ml", price: 27, mrp: 29, icon: "🥛" },
+      { id: 2, name: "Farm Fresh Eggs", category: "Dairy", unit: "6 pcs", price: 48, mrp: 55, icon: "🥚" },
+      { id: 3, name: "Organic Toor Dal", category: "Groceries", unit: "1 kg", price: 165, mrp: 195, icon: "🫘" },
+      { id: 4, name: "Sunflower Cooking Oil", category: "Groceries", unit: "1 L", price: 142, mrp: 170, icon: "🫗" },
+      { id: 5, name: "Premium Basmati Rice", category: "Groceries", unit: "1 kg", price: 118, mrp: 145, icon: "🍚" },
+      { id: 6, name: "Fresh Tomatoes", category: "Vegetables", unit: "500 g", price: 24, mrp: 35, icon: "🍅" },
+      { id: 7, name: "Red Onions", category: "Vegetables", unit: "1 kg", price: 38, mrp: 50, icon: "🧅" },
+      { id: 8, name: "Liquid Dishwash Gel", category: "Cleaning", unit: "500 ml", price: 105, mrp: 125, icon: "🧴" },
+      { id: 9, name: "Citrus Floor Cleaner", category: "Cleaning", unit: "1 L", price: 119, mrp: 150, icon: "🧹" },
+      { id: 10, name: "Detergent Powder", category: "Cleaning", unit: "1 kg", price: 135, mrp: 160, icon: "🧺" },
+      { id: 11, name: "Aloe Bath Soap (Pack of 4)", category: "Personal Care", unit: "4 x 100g", price: 148, mrp: 180, icon: "🧼" },
+      { id: 12, name: "Salted Potato Chips", category: "Snacks", unit: "50 g", price: 20, mrp: 20, icon: "🥔" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem("quickcart_data") || "{}");
+    let activeCategory = "All";
+
+    function saveCart() {
+      localStorage.setItem("quickcart_data", JSON.stringify(cart));
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(products.map(p => p.category))];
+      document.getElementById("category-bar").innerHTML = cats.map(c =>
+        `<button class="cat-chip ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      document.getElementById("section-heading").innerText = cat === "All" ? "All Products" : cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function resetStore() {
+      document.getElementById("search-input").value = "";
+      setCategory("All");
+    }
+
+    function renderProducts() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = activeCategory === "All" || p.category === activeCategory;
+        const matchSearch = p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      document.getElementById("item-count").innerText = `${filtered.length} items`;
+
+      const grid = document.getElementById("product-grid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No products found matching "${q}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const qty = cart[p.id] || 0;
+        const off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+        const media = p.img ? `<img src="${p.img}" alt="${p.name}" />` : p.icon;
+
+        return `
+          <div class="card">
+            ${off > 0 ? `<span class="discount-badge">${off}% OFF</span>` : ""}
+            <div class="img-wrap">${media}</div>
+            <span class="eta-pill">10 MINS</span>
+            <h3>${p.name}</h3>
+            <p class="unit">${p.unit}</p>
+            <div class="card-footer">
+              <div class="price-box">
+                <span class="price">₹${p.price}</span>
+                ${p.mrp > p.price ? `<span class="mrp">₹${p.mrp}</span>` : ""}
+              </div>
+              ${qty === 0
+                ? `<button class="add-btn" onclick="updateQty(${p.id}, 1)">ADD</button>`
+                : `<div class="stepper">
+                     <button onclick="updateQty(${p.id}, -1)">−</button>
+                     <span>${qty}</span>
+                     <button onclick="updateQty(${p.id}, 1)">+</button>
+                   </div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      saveCart();
+      renderProducts();
+      updateCartUI();
+    }
+
+    function getCartTotals() {
+      let count = 0, itemTotal = 0, mrpTotal = 0;
+      const items = Object.entries(cart).map(([id, qty]) => {
+        const p = products.find(item => item.id === Number(id));
+        if (!p) return null;
+        count += qty;
+        itemTotal += p.price * qty;
+        mrpTotal += p.mrp * qty;
+        return { ...p, qty, sub: p.price * qty };
+      }).filter(Boolean);
+
+      const delivery = itemTotal === 0 || itemTotal >= 299 ? 0 : 25;
+      const grandTotal = itemTotal + delivery;
+      const savings = mrpTotal - itemTotal;
+      return { items, count, itemTotal, delivery, grandTotal, savings };
+    }
+
+    function updateCartUI() {
+      const { items, count, itemTotal, delivery, grandTotal, savings } = getCartTotals();
+
+      // Header button
+      document.getElementById("header-cart-text").innerText =
+        count > 0 ? `${count} items • ₹${grandTotal}` : "My Cart";
+
+      // Floating bar
+      const floatBar = document.getElementById("floating-cart");
+      if (count > 0) {
+        floatBar.classList.add("show");
+        document.getElementById("float-summary").innerText = `${count} item${count > 1 ? "s" : ""} | ₹${grandTotal}`;
+      } else {
+        floatBar.classList.remove("show");
+      }
+
+      // Drawer contents
+      const body = document.getElementById("drawer-body");
+      if (count === 0) {
+        body.innerHTML = `<div class="empty-state">🛒<br/><br/><strong>Your cart is empty</strong><br/>Add daily essentials to get started.</div>`;
+        return;
+      }
+
+      const itemsHtml = items.map(i => `
+        <div class="cart-item">
+          <div style="flex:1;">
+            <strong style="font-size:0.9rem;">${i.name}</strong>
+            <div style="font-size:0.78rem;color:#666;">${i.unit} • ₹${i.price} each</div>
+          </div>
+          <div class="stepper">
+            <button onclick="updateQty(${i.id}, -1)">−</button>
+            <span>${i.qty}</span>
+            <button onclick="updateQty(${i.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      body.innerHTML = `
+        <div class="cart-card">${itemsHtml}</div>
+        <div class="cart-card">
+          <div class="bill-row"><span>Item Total</span><span>₹${itemTotal}</span></div>
+          <div class="bill-row"><span>Delivery Charge</span><span>${delivery === 0 ? '<strong style="color:#0c831f;">FREE</strong>' : '₹' + delivery}</span></div>
+          <div class="bill-row total"><span>Grand Total</span><span>₹${grandTotal}</span></div>
+          ${savings > 0 ? `<div class="savings-note">You saved ₹${savings} on this order!</div>` : ""}
+        </div>
+      `;
+    }
+
+    function toggleCart() {
+      document.getElementById("cart-overlay").classList.toggle("open");
+    }
+
+    function placeWhatsAppOrder() {
+      const { items, count, itemTotal, delivery, grandTotal } = getCartTotals();
+      if (count === 0) {
+        alert("Your cart is empty. Please add items first.");
+        return;
+      }
+      const name = document.getElementById("cust-name").value.trim() || "Customer";
+      const phone = document.getElementById("cust-phone").value.trim() || "Not provided";
+      const address = document.getElementById("cust-address").value.trim() || "Not provided";
+
+      let msg = `*New Order – QuickCart*\n\n`;
+      items.forEach(i => {
+        msg += `• ${i.name} (${i.unit}) × ${i.qty} = ₹${i.sub}\n`;
+      });
+      msg += `\nItem Total: ₹${itemTotal}`;
+      msg += `\nDelivery: ${delivery === 0 ? "FREE" : "₹" + delivery}`;
+      msg += `\n*Grand Total: ₹${grandTotal}*\n`;
+      msg += `\n*Name:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}`;
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    // Initialize
+    renderCategories();
+    renderProducts();
+    updateCartUI();
+  </script>
+</body>
+</html>
